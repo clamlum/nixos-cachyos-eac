@@ -7,6 +7,8 @@
   };
 
   outputs = { self, nix-cachyos-kernel, ... }: {
+    overlays.default = import ./overlay.nix { inherit nix-cachyos-kernel; };
+
     nixosModules = {
       cachyosEac = {
         imports = [ ./modules/default.nix ];

@@ -1,4 +1,4 @@
-{ pkgs, lib, config, nix-cachyos-kernel, ... }:
+{ pkgs, lib, config, ... }:
 let
   cfg = config.cachyosEac.kernel;
 in
@@ -8,21 +8,6 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    nixpkgs.overlays = [
-      nix-cachyos-kernel.overlays.pinned
-      (_final: prev: {
-        cachyosKernels = prev.cachyosKernels // {
-          # powerManagement.cpuFreqGovernor reads kernelPackages.cpupower, which fails
-          # to unpack from the prebuilt CachyOS .pkg.tar.zst kernel archive.
-          linuxPackages-cachyos-eac = prev.cachyosKernels.linuxPackages-cachyos-eac.extend (
-            _: _: {
-              inherit (prev.linuxPackages_latest) cpupower;
-            }
-          );
-        };
-      })
-    ];
-
     specialisation.eac.configuration = {
       boot.kernelPackages = lib.mkForce pkgs.cachyosKernels.linuxPackages-cachyos-eac;
       boot.kernelPatches = lib.mkForce [ ];
