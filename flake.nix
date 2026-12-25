@@ -2,7 +2,6 @@
   description = "A flake to setup the cachyos kernel and bootloader for EACv2 support on NixOS";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
   };
 

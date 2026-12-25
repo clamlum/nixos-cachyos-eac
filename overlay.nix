@@ -7,7 +7,6 @@ let
     system = prev.stdenv.hostPlatform.system;
     config = {
       allowUnfree = true;
-      allowInsecurePredicate = _: true;
     };
   };
 

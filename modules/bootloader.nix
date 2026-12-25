@@ -17,6 +17,17 @@ in
 
   config = lib.mkMerge [
     (lib.mkIf cfg.enable {
+      assertions = [
+        {
+          assertion = config.boot.loader.systemd-boot.enable;
+          message = "cachyosEac.bootloader.enable requires boot.loader.systemd-boot.enable to be true.";
+        }
+        {
+          assertion = pkgs.stdenv.hostPlatform.isx86_64;
+          message = "cachyosEac.bootloader.enable is only supported on x86_64-linux.";
+        }
+      ];
+
       environment.systemPackages = [
         pkgs.sbctl
       ];
@@ -36,9 +47,14 @@ in
 
         for kernel in "${bootMountPoint}"/EFI/nixos/*-bzImage.efi; do
           [ -e "$kernel" ] || continue
+          if ${pkgs.sbctl}/bin/sbctl verify "$kernel" >/dev/null 2>&1; then
+            continue
+          fi
           sig_info=$(${pkgs.sbsigntool}/bin/sbverify --list "$kernel" 2>&1 || true)
           case "$sig_info" in
-            *"No signature table present"*)
+            *CachyOS*)
+              ;;
+            *)
               ${pkgs.sbctl}/bin/sbctl sign "$kernel"
               ;;
           esac
