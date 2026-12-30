@@ -14,27 +14,21 @@ let
   cdnPrefix = "https://cdn77.cachyos.org/repo/x86_64/cachyos/";
   archivePrefix = "https://archive.cachyos.org/archive/cachyos/";
 
-  # mirror.cachyos.org returns HTTP 200 HTML placeholder pages on missing/rotated
-  # packages instead of 404, causing Nix fetchurl hash mismatches before any
-  # fallback URL is tried. Rewrite it to use archive.cachyos.org (immutable
-  # archive for rotated kernel packages) and cdn77.cachyos.org (live rolling
-  # repo with proper 404).
+  # mirror.cachyos.org (and currently archive.cachyos.org) can return HTTP 200
+  # HTML placeholder pages on missing/rotated packages or outages instead of
+  # 404, causing Nix fetchurl hash mismatches before any fallback URL is tried.
+  # Always try cdn77.cachyos.org first (live rolling repo with proper 404) and
+  # fall back to archive.cachyos.org (archive for rotated kernel packages).
   rewriteCachyosUrl =
     url:
     if lib.hasPrefix mirrorPrefix url then
       let
         filename = lib.removePrefix mirrorPrefix url;
       in
-      if lib.hasPrefix "linux-cachyos-eac" filename then
-        [
-          "${archivePrefix}${filename}"
-          "${cdnPrefix}${filename}"
-        ]
-      else
-        [
-          "${cdnPrefix}${filename}"
-          "${archivePrefix}${filename}"
-        ]
+      [
+        "${cdnPrefix}${filename}"
+        "${archivePrefix}${filename}"
+      ]
     else if lib.hasPrefix cdnPrefix url then
       let
         filename = lib.removePrefix cdnPrefix url;
@@ -48,8 +42,8 @@ let
         filename = lib.removePrefix archivePrefix url;
       in
       [
-        url
         "${cdnPrefix}${filename}"
+        url
       ]
     else
       [ url ];
